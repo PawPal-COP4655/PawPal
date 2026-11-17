@@ -41,7 +41,7 @@ An app that encourages users to build positive habits by tracking their progress
 
 An app where soccer fans can follow teams, matches, and other soccer-related information.
 
-### Jose's Ideas
+### Josed's Ideas
 
 **7. BTC Pulse - Bitcoin Market Simulator**
 
