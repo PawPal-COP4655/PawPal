@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 // MARK: - PawPal Colors
@@ -139,6 +138,7 @@ struct PawPalEmptyState: View {
 
 struct PawPalActivityCard: View {
     let activity: CareActivity
+    var showDate = false
 
     var body: some View {
         HStack(spacing: 14) {
@@ -157,9 +157,20 @@ struct PawPalActivityCard: View {
                     )
                     .foregroundStyle(PawPalColors.darkGreen)
 
-                Text(activity.date, style: .time)
+                if showDate {
+                    Text(
+                        activity.date.formatted(
+                            date: .abbreviated,
+                            time: .shortened
+                        )
+                    )
                     .font(.system(size: 13))
                     .foregroundStyle(PawPalColors.mutedGreen)
+                } else {
+                    Text(activity.date, style: .time)
+                        .font(.system(size: 13))
+                        .foregroundStyle(PawPalColors.mutedGreen)
+                }
             }
 
             Spacer()
@@ -194,6 +205,7 @@ struct PawPalActivityCard: View {
 struct PawPalActivityLink: View {
     @ObservedObject var store: PawPalStore
     let activity: CareActivity
+    var showDate = false
 
     var body: some View {
         NavigationLink {
@@ -202,7 +214,10 @@ struct PawPalActivityLink: View {
                 activityID: activity.id
             )
         } label: {
-            PawPalActivityCard(activity: activity)
+            PawPalActivityCard(
+                activity: activity,
+                showDate: showDate
+            )
         }
         .buttonStyle(.plain)
     }
@@ -255,6 +270,26 @@ struct HomeScreen: View {
                     subtitle: "Your puppy's daily companion"
                 )
 
+                HStack(spacing: 12) {
+                    summaryCard(
+                        title: "Pending",
+                        count: store.todaysActivities.filter {
+                            !$0.isCompleted
+                        }.count,
+                        symbol: "clock",
+                        color: PawPalColors.pendingBrown
+                    )
+
+                    summaryCard(
+                        title: "Completed",
+                        count: store.todaysActivities.filter {
+                            $0.isCompleted
+                        }.count,
+                        symbol: "checkmark.circle",
+                        color: PawPalColors.completedGreen
+                    )
+                }
+
                 VStack(
                     alignment: .leading,
                     spacing: 16
@@ -292,6 +327,32 @@ struct HomeScreen: View {
         }
         .background(PawPalColors.background)
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func summaryCard(
+        title: String,
+        count: Int,
+        symbol: String,
+        color: Color
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: symbol)
+                .font(.subheadline)
+                .foregroundStyle(color)
+
+            Text("\(count)")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(PawPalColors.darkGreen)
+        }
+        .frame(
+            maxWidth: .infinity,
+            alignment: .leading
+        )
+        .padding(16)
+        .background(.white)
+        .clipShape(
+            RoundedRectangle(cornerRadius: 16)
+        )
     }
 }
 
@@ -394,7 +455,8 @@ struct HistoryScreen: View {
                         ) { activity in
                             PawPalActivityLink(
                                 store: store,
-                                activity: activity
+                                activity: activity,
+                                showDate: true
                             )
                         }
                     }
@@ -407,170 +469,185 @@ struct HistoryScreen: View {
     }
 }
 
-
 // MARK: - Profile Screen
 
 struct ProfileScreen: View {
-   @ObservedObject var store: PawPalStore
+    @ObservedObject var store: PawPalStore
 
-   var body: some View {
-       ScrollView {
-           VStack(alignment: .leading, spacing: 24) {
-               PawPalHeader(
-                   title: "Profile",
-                   subtitle: "Your puppy's information"
-               )
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                PawPalHeader(
+                    title: "Profile",
+                    subtitle: "Your puppy's information"
+                )
 
-               VStack(spacing: 18) {
-                   PuppyPhotoView(isEditable: false)
+                VStack(spacing: 18) {
+                    NavigationLink {
+                        EditProfileView(store: store)
+                    } label: {
+                        PuppyPhotoView(isEditable: false)
+                            .overlay(alignment: .bottomTrailing) {
+                                Image(systemName: "camera.fill")
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(.white)
+                                    .padding(8)
+                                    .background(
+                                        PawPalColors.darkGreen,
+                                        in: Circle()
+                                    )
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Edit puppy photo")
 
-                   Text(
-                       store.profile.name.isEmpty
-                           ? "Your Puppy"
-                           : store.profile.name
-                   )
-                   .font(.system(size: 24, weight: .bold))
-                   .foregroundStyle(PawPalColors.darkGreen)
+                    Text(
+                        store.profile.name.isEmpty
+                            ? "Your Puppy"
+                            : store.profile.name
+                    )
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(PawPalColors.darkGreen)
 
-                   Text(
-                       store.profile.breed.isEmpty
-                           ? "Add your puppy's information"
-                           : store.profile.breed
-                   )
-                   .font(.subheadline)
-                   .foregroundStyle(PawPalColors.mutedGreen)
+                    Text(
+                        store.profile.breed.isEmpty
+                            ? "Add your puppy's information"
+                            : store.profile.breed
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(PawPalColors.mutedGreen)
 
-                   Divider()
+                    Divider()
 
-                   profileRow(
-                       title: "Name",
-                       value: store.profile.name.isEmpty
-                           ? "Not set"
-                           : store.profile.name
-                   )
+                    profileRow(
+                        title: "Name",
+                        value: store.profile.name.isEmpty
+                            ? "Not set"
+                            : store.profile.name
+                    )
 
-                   profileRow(
-                       title: "Breed",
-                       value: store.profile.breed.isEmpty
-                           ? "Not set"
-                           : store.profile.breed
-                   )
+                    profileRow(
+                        title: "Breed",
+                        value: store.profile.breed.isEmpty
+                            ? "Not set"
+                            : store.profile.breed
+                    )
 
-                   profileRow(
-                       title: "Age",
-                       value: "\(store.profile.ageInMonths) months"
-                   )
+                    profileRow(
+                        title: "Age",
+                        value: "\(store.profile.ageInMonths) months"
+                    )
 
-                   if let latestWeight = store.latestWeight {
-                       profileRow(
-                           title: "Latest Weight",
-                           value: String(
-                               format: "%.1f lbs",
-                               latestWeight
-                           )
-                       )
-                   }
-               }
-               .padding(24)
-               .frame(maxWidth: .infinity)
-               .background(.white)
-               .clipShape(
-                   RoundedRectangle(cornerRadius: 16)
-               )
+                    if let latestWeight = store.latestWeight {
+                        profileRow(
+                            title: "Latest Weight",
+                            value: String(
+                                format: "%.1f lbs",
+                                latestWeight
+                            )
+                        )
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity)
+                .background(.white)
+                .clipShape(
+                    RoundedRectangle(cornerRadius: 16)
+                )
 
-               // MARK: - Edit Profile
+                // MARK: - Edit Profile
 
-               NavigationLink {
-                   EditProfileView(store: store)
-               } label: {
-                   Text("Edit Profile")
-                       .font(.system(size: 16, weight: .semibold))
-                       .frame(maxWidth: .infinity)
-                       .frame(height: 52)
-                       .foregroundStyle(.white)
-                       .background(PawPalColors.darkGreen)
-                       .clipShape(
-                           RoundedRectangle(cornerRadius: 14)
-                       )
-               }
-               .buttonStyle(.plain)
+                NavigationLink {
+                    EditProfileView(store: store)
+                } label: {
+                    Text("Edit Profile")
+                        .font(.system(size: 16, weight: .semibold))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
+                        .foregroundStyle(.white)
+                        .background(PawPalColors.darkGreen)
+                        .clipShape(
+                            RoundedRectangle(cornerRadius: 14)
+                        )
+                }
+                .buttonStyle(.plain)
 
-               // MARK: - Weight Tracking
+                // MARK: - Weight Tracking
 
-               NavigationLink {
-                   WeightTrackingView(store: store)
-               } label: {
-                   Label(
-                       "Weight Tracking",
-                       systemImage: "chart.bar"
-                   )
-                   .font(.system(size: 16, weight: .semibold))
-                   .frame(maxWidth: .infinity)
-                   .frame(height: 52)
-                   .foregroundStyle(PawPalColors.darkGreen)
-                   .background(.white)
-                   .overlay {
-                       RoundedRectangle(cornerRadius: 14)
-                           .stroke(
-                               PawPalColors.darkGreen,
-                               lineWidth: 1
-                           )
-                   }
-                   .clipShape(
-                       RoundedRectangle(cornerRadius: 14)
-                   )
-               }
-               .buttonStyle(.plain)
+                NavigationLink {
+                    WeightTrackingView(store: store)
+                } label: {
+                    Label(
+                        "Weight Tracking",
+                        systemImage: "chart.bar"
+                    )
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .foregroundStyle(PawPalColors.darkGreen)
+                    .background(.white)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14)
+                            .stroke(
+                                PawPalColors.darkGreen,
+                                lineWidth: 1
+                            )
+                    }
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 14)
+                    )
+                }
+                .buttonStyle(.plain)
 
-               // MARK: - Share Care Info
+                // MARK: - Share Care Info
 
-               NavigationLink {
-                   ShareCareView(store: store)
-               } label: {
-                   Label(
-                       "Share Care Info",
-                       systemImage: "square.and.arrow.up"
-                   )
-                   .font(.system(size: 16, weight: .semibold))
-                   .frame(maxWidth: .infinity)
-                   .frame(height: 52)
-                   .foregroundStyle(PawPalColors.darkGreen)
-                   .background(.white)
-                   .overlay {
-                       RoundedRectangle(cornerRadius: 14)
-                           .stroke(
-                               PawPalColors.darkGreen,
-                               lineWidth: 1
-                           )
-                   }
-                   .clipShape(
-                       RoundedRectangle(cornerRadius: 14)
-                   )
-               }
-               .buttonStyle(.plain)
-           }
-           .padding(24)
-       }
-       .background(PawPalColors.background)
-       .toolbar(.hidden, for: .navigationBar)
-   }
+                NavigationLink {
+                    ShareCareView(store: store)
+                } label: {
+                    Label(
+                        "Share Care Info",
+                        systemImage: "square.and.arrow.up"
+                    )
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .foregroundStyle(PawPalColors.darkGreen)
+                    .background(.white)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14)
+                            .stroke(
+                                PawPalColors.darkGreen,
+                                lineWidth: 1
+                            )
+                    }
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 14)
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(24)
+        }
+        .background(PawPalColors.background)
+        .toolbar(.hidden, for: .navigationBar)
+    }
 
-   private func profileRow(
-       title: String,
-       value: String
-   ) -> some View {
-       HStack {
-           Text(title)
-               .foregroundStyle(PawPalColors.mutedGreen)
+    private func profileRow(
+        title: String,
+        value: String
+    ) -> some View {
+        HStack {
+            Text(title)
+                .foregroundStyle(PawPalColors.mutedGreen)
 
-           Spacer()
+            Spacer()
 
-           Text(value)
-               .fontWeight(.medium)
-               .foregroundStyle(PawPalColors.darkGreen)
-       }
-       .font(.system(size: 14))
-   }
+            Text(value)
+                .fontWeight(.medium)
+                .foregroundStyle(PawPalColors.darkGreen)
+        }
+        .font(.system(size: 14))
+    }
 }
 
 #Preview {
