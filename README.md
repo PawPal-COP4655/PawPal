@@ -1,4 +1,3 @@
-
 # PawPal
 
 ## Table of Contents
@@ -41,8 +40,8 @@ The app allows users to create a profile for their puppy, add daily care activit
 
 **Optional Nice to Have Stories**
 
-- [ ] User can upload a profile picture of their puppy from the photo library. (Implemented; photo selection testing pending.)
-- [ ] User can receive notifications reminding them of scheduled activities. (Implemented; notification delivery testing pending.)
+- [x] User can upload a profile picture of their puppy from the photo library.
+- [x] User can receive notifications reminding them of scheduled activities.
 - [x] User can track their puppy's weight over time.
 - [x] User can share their puppy's care information with another caregiver using the iOS share sheet.
 
@@ -51,6 +50,7 @@ The app allows users to create a profile for their puppy, add daily care activit
 **Home Screen**
 - User can view today's puppy care activities.
 - User can see which activities are pending or completed.
+- User can track daily progress through activity counters.
 - User can select an activity to view its details.
 - User can navigate to the Add Activity screen.
 
@@ -223,18 +223,29 @@ Implemented additional functionality to support puppy care management.
 - Reminder cancellation when an activity is completed or deleted
 - Sharing puppy care information using ShareLink
 
-Photo selection with an imported image and notification delivery still require additional testing.
+At the end of the previous milestone, photo selection with an imported image and notification delivery still required additional testing.
+
+These features were tested and verified during Sprint 3.
 
 ### Sprint 3 - Testing and Final Improvements
 
-Planned work includes:
+During this sprint, we focused on testing the application's functionality, improving the user interface, and preparing for Demo Day.
 
-- Testing all features and correcting bugs
-- Verifying photo selection and notification delivery
-- Verifying local data persistence after restarting the application
-- Reviewing the interface against the original Figma designs
-- Improving usability and accessibility
-- Updating documentation and preparing the final app demonstration
+**Completed Tasks**
+
+- [x] Tested the core application features.
+- [x] Verified puppy profile photo selection.
+- [x] Verified local notification delivery for scheduled activities.
+- [x] Verified local data persistence after restarting the application.
+- [x] Improved the Home screen with daily activity progress counters.
+- [x] Improved the Profile screen to make photo selection easier to access.
+- [x] Reviewed the application interface and navigation.
+- [x] Tested weight tracking and care information sharing.
+- [x] Updated the GitHub Project Board and completed user stories.
+- [x] Recorded a video demonstrating the latest development progress.
+- [x] Recorded the Demo Day practice presentation.
+
+All required and optional user stories have been implemented and tested in the iOS simulator.
 
 ### Project Management
 
@@ -251,6 +262,8 @@ The development process is organized using GitHub Issues, a Project Board, and t
 - Sprint 3 - Testing and Final Improvements
 
 Development issues are organized into Todo, In Progress, and Done to track completed work, ongoing development, and planned improvements.
+
+The Project Board was updated during Milestone 3 to reflect the completion of the implemented features, application testing, and user interface improvements.
 
 ## Schema
 
@@ -321,7 +334,7 @@ The original interactive Figma prototype demonstrates the planned design and nav
 
 ### Milestone 2 - SwiftUI Development Progress
 
-The following video demonstrates the current implementation of PawPal using SwiftUI in the iOS simulator.
+The following video demonstrates the implementation of PawPal using SwiftUI in the iOS simulator during Milestone 2.
 
 **App Demo Video:**
 
@@ -338,4 +351,38 @@ The demonstrated development includes:
 - Viewing care information sharing
 - Accessing the activity reminder feature
 
-The video provides evidence of the application's development progress. Additional testing and improvements are planned for Sprint 3.
+The video provides evidence of the application's development progress. Additional testing and improvements were planned for Sprint 3.
+
+### Milestone 3 - Development Progress and Demo Day Preparation
+
+During Milestone 3, we completed additional testing, improved the user experience, and verified the remaining optional features. We also prepared a practice presentation for Demo Day.
+
+**Build Progress Video**
+
+The following video demonstrates the latest application improvements, including daily activity progress tracking, activity management, local reminders, and puppy profile photo selection.
+
+[Watch PawPal - Milestone 3 Build Progress](https://youtube.com/shorts/PP5xLf4VTjE?feature=share)
+
+**Demo Day Practice Video**
+
+The following practice presentation introduces PawPal, explains the purpose of the application, and demonstrates its main features using the iOS simulator.
+
+The demonstration includes:
+
+- Introduction to PawPal and its purpose
+- Home screen and daily activity progress
+- Creating and managing puppy care activities
+- Scheduling activity reminders
+- Completing activities and viewing activity history
+- Editing the puppy profile and selecting a profile photo
+- Weight tracking and the growth chart
+- Sharing puppy care information
+- Overview of the application's design and functionality
+
+**Video Duration:** 2 minutes and 48 seconds
+
+[![PawPal - Demo Day Practice](https://img.youtube.com/vi/PDzG2aMk6Qc/0.jpg)](https://www.youtube.com/watch?v=PDzG2aMk6Qc)
+
+[Watch PawPal - Demo Day Practice Video](https://youtube.com/shorts/PDzG2aMk6Qc?feature=share)
+
+The practice demonstration prepares the project for the final Demo Day presentation in the next unit.
