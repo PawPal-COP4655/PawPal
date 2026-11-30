@@ -2,12 +2,26 @@ import Foundation
 import SwiftUI
 import Combine
 
-// MARK: - Puppy Profile
+// MARK: - Dog Profile
 
 struct PuppyProfile: Codable {
     var name: String = ""
     var breed: String = ""
     var ageInMonths: Int = 0
+
+    var ageDescription: String {
+        let years = max(0, ageInMonths) / 12
+        let months = max(0, ageInMonths) % 12
+        let yearText = "\(years) \(years == 1 ? "year" : "years")"
+        let monthText = "\(months) \(months == 1 ? "month" : "months")"
+        if years == 0 { return monthText }
+        if months == 0 { return yearText }
+        return "\(yearText), \(monthText)"
+    }
+
+    var isCreated: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 }
 
 // MARK: - Activity Categories
@@ -49,6 +63,7 @@ struct CareActivity: Identifiable, Codable {
     var notes: String
     var isCompleted: Bool = false
     var completedAt: Date? = nil
+    var reminderEnabled: Bool? = nil
 
     var title: String {
         category.rawValue
@@ -86,39 +101,58 @@ final class PawPalStore: ObservableObject {
         }
     }
 
-    private let storageKey = "PawPalSavedData"
+    @Published var photoData: Data { didSet { save() } }
+    @Published private(set) var loadWarning: String?
+    private let storageKey: String
+    private var storageReadFailed = false
 
     private struct SavedData: Codable {
         var profile: PuppyProfile
         var activities: [CareActivity]
         var weightRecords: [WeightRecord]
+        var photoData: Data?
     }
 
     init() {
-        if let data = UserDefaults.standard.data(forKey: storageKey),
-           let savedData = try? JSONDecoder().decode(
-                SavedData.self,
-                from: data
-           ) {
-
-            self.profile = savedData.profile
-            self.activities = savedData.activities
-            self.weightRecords = savedData.weightRecords
-
+        storageKey = "PawPalSavedData"
+        profile = PuppyProfile()
+        activities = []
+        weightRecords = []
+        photoData = Data()
+        if let data = UserDefaults.standard.data(forKey: storageKey) {
+            do {
+                let saved = try JSONDecoder().decode(SavedData.self, from: data)
+                profile = saved.profile
+                activities = saved.activities
+                weightRecords = saved.weightRecords
+                photoData = saved.photoData ?? UserDefaults.standard.data(forKey: "PawPalPuppyPhoto") ?? Data()
+            } catch {
+                storageReadFailed = true
+                loadWarning = "Saved care data couldn't be opened. It has been preserved. Restore a backup before making changes."
+            }
         } else {
-            self.profile = PuppyProfile()
-            self.activities = []
-            self.weightRecords = []
+            photoData = UserDefaults.standard.data(forKey: "PawPalPuppyPhoto") ?? Data()
+        }
+    }
+
+    func restoreReminders() async {
+        guard !Task.isCancelled else { return }
+        for activity in activities where activity.reminderEnabled == true && !activity.isCompleted && activity.date > Date() {
+            guard !Task.isCancelled else { return }
+            try? await NotificationManager.scheduleReminder(for: activity, puppyName: profile.name)
+            if Task.isCancelled { NotificationManager.cancelReminder(for: activity.id) }
         }
     }
 
     // MARK: - Save Data
 
     private func save() {
+        guard !storageReadFailed else { return }
         let savedData = SavedData(
             profile: profile,
             activities: activities,
-            weightRecords: weightRecords
+            weightRecords: weightRecords,
+            photoData: photoData
         )
 
         guard let data = try? JSONEncoder().encode(savedData) else {
@@ -126,6 +160,7 @@ final class PawPalStore: ObservableObject {
         }
 
         UserDefaults.standard.set(data, forKey: storageKey)
+        UserDefaults.standard.set(photoData, forKey: "PawPalPuppyPhoto")
     }
 
     // MARK: - Profile
@@ -199,7 +234,7 @@ final class PawPalStore: ObservableObject {
     // MARK: - Weight Tracking
 
     func addWeight(_ weight: Double, on date: Date = Date()) {
-        guard weight > 0 else {
+        guard weight > 0, weight.isFinite else {
             return
         }
 
@@ -223,3 +258,4 @@ final class PawPalStore: ObservableObject {
         sortedWeightRecords.last?.weightInPounds
     }
 }
+

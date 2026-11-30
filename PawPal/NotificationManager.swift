@@ -38,7 +38,7 @@ enum NotificationManager {
         content.title = "PawPal Reminder"
 
         let name = puppyName.isEmpty
-            ? "your puppy"
+            ? "your dog"
             : puppyName
 
         content.body = "Time for \(name)'s \(activity.title)!"
@@ -46,7 +46,7 @@ enum NotificationManager {
         content.sound = .default
 
         let dateComponents = Calendar.current.dateComponents(
-            [.year, .month, .day, .hour, .minute],
+            [.year, .month, .day, .hour, .minute, .second],
             from: activity.date
         )
 
@@ -69,6 +69,7 @@ enum NotificationManager {
     // MARK: - Cancel Activity Reminder
 
     static func cancelReminder(for activityID: UUID) {
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [activityID.uuidString])
         UNUserNotificationCenter
             .current()
             .removePendingNotificationRequests(

@@ -8,6 +8,8 @@ struct ActivityDetailView: View {
     let activityID: UUID
 
     @State private var showingDeleteConfirmation = false
+    @State private var isUpdating = false
+    @State private var reminderNotice: String?
 
     private var activity: CareActivity? {
         store.activities.first { $0.id == activityID }
@@ -19,7 +21,7 @@ struct ActivityDetailView: View {
 
                 PawPalHeader(
                     title: "Activity Detail",
-                    subtitle: "View your puppy's activity"
+                    subtitle: "View your dog's activity"
                 )
 
                 if let activity = activity {
@@ -29,7 +31,7 @@ struct ActivityDetailView: View {
                     // MARK: - Completion Button
 
                     Button {
-                        updateCompletion(activity)
+                        Task { await updateCompletion(activity) }
                     } label: {
                         Text(
                             activity.isCompleted
@@ -37,15 +39,16 @@ struct ActivityDetailView: View {
                                 : "Mark as Completed"
                         )
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(PawPalColors.onPrimary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
                         .background(PawPalColors.darkGreen)
                         .clipShape(
-                            RoundedRectangle(cornerRadius: 14)
+                            RoundedRectangle(cornerRadius: 18)
                         )
                     }
                     .buttonStyle(.plain)
+                    .disabled(isUpdating)
 
                     // MARK: - Delete Button
 
@@ -60,6 +63,7 @@ struct ActivityDetailView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                     }
+                    .disabled(isUpdating)
                 } else {
                     PawPalEmptyState(
                         symbol: "exclamationmark.circle",
@@ -73,6 +77,14 @@ struct ActivityDetailView: View {
         .background(PawPalColors.background)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .alert("Reminder Notice", isPresented: Binding(
+            get: { reminderNotice != nil },
+            set: { if !$0 { reminderNotice = nil } }
+        )) {
+            Button("OK") { reminderNotice = nil; dismiss() }
+        } message: {
+            Text(reminderNotice ?? "")
+        }
         .confirmationDialog(
             "Delete Activity?",
             isPresented: $showingDeleteConfirmation,
@@ -155,9 +167,9 @@ struct ActivityDetailView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white)
+        .background(PawPalColors.surface)
         .clipShape(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: 22)
         )
     }
 
@@ -185,9 +197,11 @@ struct ActivityDetailView: View {
 
     // MARK: - Update Completion
 
-    private func updateCompletion(
-        _ activity: CareActivity
-    ) {
+    @MainActor
+    private func updateCompletion(_ activity: CareActivity) async {
+        guard !isUpdating else { return }
+        isUpdating = true
+        defer { isUpdating = false }
         if !activity.isCompleted {
             // Cancel any pending reminder when completed.
             NotificationManager.cancelReminder(
@@ -196,7 +210,16 @@ struct ActivityDetailView: View {
         }
 
         store.toggleCompletion(for: activity)
-
+        if activity.isCompleted, activity.reminderEnabled == true,
+           let updated = store.activities.first(where: { $0.id == activity.id }),
+           updated.date > Date() {
+            do {
+                try await NotificationManager.scheduleReminder(for: updated, puppyName: store.profile.name)
+            } catch {
+                reminderNotice = "Activity is pending, but its reminder couldn't be restored."
+                return
+            }
+        }
         dismiss()
     }
 
@@ -213,3 +236,4 @@ struct ActivityDetailView: View {
         dismiss()
     }
 }
+

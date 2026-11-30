@@ -29,7 +29,7 @@ struct WeightTrackingView: View {
 
                 PawPalHeader(
                     title: "Weight Tracking",
-                    subtitle: "Monitor your puppy's growth"
+                    subtitle: "Monitor your dog's growth"
                 )
 
                 latestWeightCard
@@ -43,7 +43,7 @@ struct WeightTrackingView: View {
                         PawPalEmptyState(
                             symbol: "chart.xyaxis.line",
                             title: "No weight records",
-                            message: "Add your puppy's first weight to start tracking growth."
+                            message: "Add your dog's first weight to start tracking growth."
                         )
                     } else {
                         weightChart
@@ -58,10 +58,10 @@ struct WeightTrackingView: View {
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(PawPalColors.onPrimary)
                         .background(PawPalColors.darkGreen)
                         .clipShape(
-                            RoundedRectangle(cornerRadius: 14)
+                            RoundedRectangle(cornerRadius: 18)
                         )
                 }
                 .buttonStyle(.plain)
@@ -104,8 +104,8 @@ struct WeightTrackingView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(24)
-        .background(.white)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .background(PawPalColors.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 22))
     }
 
     // MARK: - Weight Chart
@@ -129,8 +129,8 @@ struct WeightTrackingView: View {
         .frame(height: 200)
         .chartYAxisLabel("Weight (lbs)")
         .padding(20)
-        .background(.white)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .background(PawPalColors.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 22))
     }
 
     // MARK: - Weight History
@@ -181,8 +181,8 @@ struct WeightTrackingView: View {
                     .accessibilityLabel("Delete weight record")
                 }
                 .padding(18)
-                .background(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .background(PawPalColors.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 18))
             }
         }
     }
@@ -248,3 +248,4 @@ struct WeightTrackingView: View {
         showingAddWeight = false
     }
 }
+
