@@ -7,8 +7,7 @@ struct PuppyPhotoView: View {
 
     let isEditable: Bool
 
-    @AppStorage("PawPalPuppyPhoto")
-    private var savedPhotoData: Data = Data()
+    @Binding var savedPhotoData: Data
 
     @State private var selectedPhoto: PhotosPickerItem?
 
@@ -35,14 +34,14 @@ struct PuppyPhotoView: View {
                     photoLibrary: .shared()
                 ) {
                     Label(
-                        "Choose Puppy Photo",
+                        "Choose Dog Photo",
                         systemImage: "camera"
                     )
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(PawPalColors.darkGreen)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(.white)
+                    .background(PawPalColors.surface)
                     .clipShape(
                         RoundedRectangle(cornerRadius: 12)
                     )
@@ -153,3 +152,4 @@ struct PuppyPhotoView: View {
         }
     }
 }
+

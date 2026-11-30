@@ -12,13 +12,19 @@ struct AddActivityView: View {
     @State private var isSaving = false
     @State private var reminderMessage: String?
 
+    init(store: PawPalStore, initialCategory: ActivityCategory = .feeding, initialNotes: String = "") {
+        self.store = store
+        _selectedCategory = State(initialValue: initialCategory)
+        _notes = State(initialValue: initialNotes)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
 
                 PawPalHeader(
                     title: "Add Activity",
-                    subtitle: "Keep track of your puppy's routine"
+                    subtitle: "Keep track of your dog's routine"
                 )
 
                 // MARK: - Activity Type
@@ -46,7 +52,7 @@ struct AddActivityView: View {
                         alignment: .leading
                     )
                     .padding(12)
-                    .background(.white)
+                    .background(PawPalColors.surface)
                     .clipShape(
                         RoundedRectangle(cornerRadius: 12)
                     )
@@ -67,7 +73,7 @@ struct AddActivityView: View {
                     .datePickerStyle(.compact)
                     .tint(PawPalColors.darkGreen)
                     .padding(16)
-                    .background(.white)
+                    .background(PawPalColors.surface)
                     .clipShape(
                         RoundedRectangle(cornerRadius: 12)
                     )
@@ -85,7 +91,7 @@ struct AddActivityView: View {
                 }
                 .tint(PawPalColors.completedGreen)
                 .padding(16)
-                .background(.white)
+                .background(PawPalColors.surface)
                 .clipShape(
                     RoundedRectangle(cornerRadius: 12)
                 )
@@ -132,7 +138,7 @@ struct AddActivityView: View {
                             .frame(minHeight: 100)
                     }
                     .padding(12)
-                    .background(.white)
+                    .background(PawPalColors.surface)
                     .clipShape(
                         RoundedRectangle(cornerRadius: 12)
                     )
@@ -147,7 +153,7 @@ struct AddActivityView: View {
                 } label: {
                     if isSaving {
                         ProgressView()
-                            .tint(.white)
+                            .tint(PawPalColors.onPrimary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 52)
                     } else {
@@ -157,10 +163,10 @@ struct AddActivityView: View {
                             .frame(height: 52)
                     }
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(PawPalColors.onPrimary)
                 .background(PawPalColors.darkGreen)
                 .clipShape(
-                    RoundedRectangle(cornerRadius: 14)
+                    RoundedRectangle(cornerRadius: 18)
                 )
                 .disabled(
                     isSaving ||
@@ -211,7 +217,8 @@ struct AddActivityView: View {
             date: selectedDate,
             notes: notes.trimmingCharacters(
                 in: .whitespacesAndNewlines
-            )
+            ),
+            reminderEnabled: remindMe
         )
 
         if remindMe {
@@ -242,3 +249,4 @@ struct AddActivityView: View {
         dismiss()
     }
 }
+

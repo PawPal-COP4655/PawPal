@@ -6,7 +6,7 @@ struct ShareCareView: View {
 
     private var puppyName: String {
         store.profile.name.isEmpty
-            ? "My Puppy"
+            ? "My Dog"
             : store.profile.name
     }
 
@@ -26,12 +26,12 @@ struct ShareCareView: View {
 
     private var careSummary: String {
         var lines: [String] = [
-            "PawPal - Puppy Care Summary",
+            "PawPal - Dog Care Summary",
             "",
-            "Puppy Profile",
+            "Dog Profile",
             "Name: \(puppyName)",
             "Breed: \(puppyBreed)",
-            "Age: \(store.profile.ageInMonths) months"
+            "Age: \(store.profile.ageDescription)"
         ]
 
         if let weight = store.latestWeight {
@@ -75,108 +75,71 @@ struct ShareCareView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-
                 PawPalHeader(
                     title: "Share Care Info",
-                    subtitle: "Keep your puppy's caregivers informed"
+                    subtitle: "Keep your dog's caregivers informed"
                 )
-
-                // MARK: - Profile Summary
-
-                VStack(alignment: .leading, spacing: 16) {
-
-                    Label(
-                        "Puppy Summary",
-                        systemImage: "pawprint.fill"
-                    )
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(PawPalColors.darkGreen)
-
-                    Divider()
-
-                    summaryRow(
-                        title: "Name",
-                        value: puppyName
-                    )
-
-                    summaryRow(
-                        title: "Breed",
-                        value: puppyBreed
-                    )
-
-                    summaryRow(
-                        title: "Age",
-                        value: "\(store.profile.ageInMonths) months"
-                    )
-
-                    if let weight = store.latestWeight {
-                        summaryRow(
-                            title: "Latest Weight",
-                            value: String(
-                                format: "%.1f lbs",
-                                weight
-                            )
-                        )
-                    }
-                }
-                .padding(20)
-                .background(.white)
-                .clipShape(
-                    RoundedRectangle(cornerRadius: 16)
-                )
-
-                // MARK: - Recent Activities
-
-                VStack(alignment: .leading, spacing: 16) {
-
-                    Text("Recent Activities")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(PawPalColors.darkGreen)
-
-                    if recentActivities.isEmpty {
-                        PawPalEmptyState(
-                            symbol: "list.clipboard",
-                            title: "No activities yet",
-                            message: "Your puppy's recent activities will appear here."
-                        )
-                    } else {
-                        ForEach(recentActivities) { activity in
-                            PawPalActivityCard(
-                                activity: activity
-                            )
-                        }
-                    }
-                }
-
-                // MARK: - Share Button
-
-                ShareLink(item: careSummary) {
-                    Label(
-                        "Share Care Summary",
-                        systemImage: "square.and.arrow.up"
-                    )
-                    .font(.system(size: 16, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 52)
-                    .foregroundStyle(.white)
-                    .background(PawPalColors.darkGreen)
-                    .clipShape(
-                        RoundedRectangle(cornerRadius: 14)
-                    )
-                }
-                .buttonStyle(.plain)
-
-                Text(
-                    "Only the information shown in this summary and the notes from recent activities will be shared."
-                )
-                .font(.system(size: 12))
-                .foregroundStyle(PawPalColors.mutedGreen)
+                profileSummary
+                activitySummary
+                shareButton
+                Text("This summary includes profile details, the latest weight, and notes from recent activities.")
+                    .font(.footnote)
+                    .foregroundStyle(PawPalColors.mutedGreen)
             }
             .padding(24)
         }
         .background(PawPalColors.background)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+    }
+
+    private var profileSummary: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Label("Dog Summary", systemImage: "pawprint.fill")
+                .font(.headline)
+                .foregroundStyle(PawPalColors.darkGreen)
+            Divider()
+            summaryRow(title: "Name", value: puppyName)
+            summaryRow(title: "Breed", value: puppyBreed)
+            summaryRow(title: "Age", value: store.profile.ageDescription)
+            if let weight = store.latestWeight {
+                summaryRow(title: "Latest Weight", value: String(format: "%.1f lbs", weight))
+            }
+        }
+        .padding(20)
+        .background(Color(red: 251 / 255, green: 247 / 255, blue: 238 / 255))
+        .clipShape(RoundedRectangle(cornerRadius: 22))
+    }
+
+    private var activitySummary: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Recent Activities")
+                .font(.title2.bold())
+                .foregroundStyle(PawPalColors.darkGreen)
+            if recentActivities.isEmpty {
+                PawPalEmptyState(
+                    symbol: "list.clipboard",
+                    title: "No activities yet",
+                    message: "Your dog's recent activities will appear here."
+                )
+            } else {
+                ForEach(recentActivities) { activity in
+                    PawPalActivityCard(activity: activity)
+                }
+            }
+        }
+    }
+
+    private var shareButton: some View {
+        ShareLink(item: careSummary) {
+            Label("Share Care Summary", systemImage: "square.and.arrow.up")
+                .font(.headline)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .foregroundStyle(Color(red: 251 / 255, green: 247 / 255, blue: 238 / 255))
+                .background(PawPalColors.darkGreen)
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Summary Row
@@ -199,3 +162,4 @@ struct ShareCareView: View {
         .font(.system(size: 14))
     }
 }
+
