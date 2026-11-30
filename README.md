@@ -71,6 +71,13 @@ The app allows users to create a profile for their puppy, add daily care activit
 - User can delete an activity.
 - Pending reminders are canceled when an activity is completed or deleted.
 
+**Learn Screen**
+- User can browse seven dog-care articles with illustrations and source links.
+- User can search articles and filter by category.
+- User can expand frequently asked questions.
+- User can open original sources in their browser.
+- User can create a care activity from relevant articles.
+
 **History Screen**
 - User can view previously completed activities.
 - User can select an activity to view its details.
@@ -103,6 +110,7 @@ The app allows users to create a profile for their puppy, add daily care activit
 
 - Home
 - Activities
+- Learn
 - History
 - Profile
 
@@ -247,6 +255,28 @@ During this sprint, we focused on testing the application's functionality, impro
 
 All required and optional user stories have been implemented and tested in the iOS simulator.
 
+### Latest Improvements - Redesign, Profiles, and Learn
+
+- [x] Updated the app icon, PawPal logo, and decorative paw prints.
+- [x] Applied a consistent cream, green, and gold theme throughout the app.
+- [x] Improved profile creation and editing.
+- [x] Added age selection in years and months.
+- [x] Added searchable breed selection with custom breed support.
+- [x] Added a fifth navigation tab: Learn.
+- [x] Added seven dog-care articles with visuals and original source links.
+- [x] Added article search, category filters, and expandable FAQs.
+- [x] Added shortcuts from relevant articles to activity creation.
+- [x] Verified the updated app in Xcode and checked saved data after reopening.
+
+Learn topics include sniffing, exercise, puppy potty routines,
+urinary changes, treats, dental care, and heat safety.
+
+Profiles and app data remain stored locally on the device.
+Sign-in and logout are postponed.
+
+Implemented in pull request #12:
+https://github.com/PawPal-COP4655/PawPal/pull/12
+
 ### Project Management
 
 The development process is organized using GitHub Issues, a Project Board, and three sprint milestones.
@@ -316,7 +346,7 @@ An ObservableObject responsible for managing:
 - Weight records
 - Local data persistence
 
-The app saves the puppy profile, activities, and weight records using Codable and UserDefaults. Profile photo data is stored locally using AppStorage.
+The app saves the dog profile, activities, weight records, and profile photo data locally using Codable and UserDefaults. Existing saved profile photos remain supported.
 
 ### Networking
 
