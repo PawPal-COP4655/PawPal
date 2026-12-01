@@ -416,3 +416,12 @@ The demonstration includes:
 [Watch PawPal - Demo Day Practice Video](https://youtube.com/shorts/PDzG2aMk6Qc?feature=share)
 
 The practice demonstration prepares the project for the final Demo Day presentation in the next unit.
+
+### Final App Demo - Unit 10
+
+This walkthrough demonstrates PawPal’s updated design, dog profiles,
+activity tracking, history, weight tracking, care sharing, and Learn tab.
+
+[![PawPal Final App Demo](https://img.youtube.com/vi/pQkn8tOJWRE/0.jpg)](https://youtu.be/pQkn8tOJWRE)
+
+[Watch the PawPal Final App Demo](https://youtu.be/pQkn8tOJWRE)
